@@ -49,7 +49,11 @@ export const hnSource: JobSource = {
 
         // Convention: "Company | Role | Location | Salary | ..."
         const parts = firstLine.split("|").map((p) => p.trim()).filter(Boolean);
-        const company = parts[0]?.slice(0, 80) || hit.author || "Unknown";
+        let company = parts[0]?.slice(0, 80) || hit.author || "Unknown";
+        // Some posts lead with "Location: X" or "Remote" instead of the company
+        if (/^(location|remote|onsite|on-site|hybrid)\b/i.test(company)) {
+          company = hit.author || "Unknown";
+        }
         const title =
           parts.find((p, i) => i > 0 && /engineer|developer|swe|full[- ]?stack|backend|frontend/i.test(p)) ??
           parts[1] ??

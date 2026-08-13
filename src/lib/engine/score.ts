@@ -52,18 +52,22 @@ export function computeScore(input: ScoreInput, prefs: Preferences): ScoreResult
     add(`Onsite/hybrid below ₹${prefs.onsiteMinSalaryLpa} LPA`, -30);
   }
 
-  // Experience fit
+  // Experience fit. Sweet spot: the range starts at/below my level AND
+  // stays within maxExperiencePreferred (e.g. 1–2, 0–2, 1–3 for a 2 YOE
+  // profile). Ranges that start low but stretch high (2–6) score less;
+  // starting 1 yr above me is a stretch; 2+ yrs above is too senior.
   if (input.experience) {
     const { min, max } = input.experience;
     const mine = prefs.myExperienceYears;
-    if (min <= mine && (max === null || max >= mine)) {
-      add(`Experience match (${min}–${max ?? "+"} yrs)`, w.expPerfect);
-    } else if (min > mine && min - mine <= 2) {
+    const cap = prefs.maxExperiencePreferred;
+    if (min <= mine && max !== null && max <= cap) {
+      add(`Experience sweet spot (${min}–${max} yrs)`, w.expPerfect);
+    } else if (min <= mine) {
+      add(`Experience fits (${min}–${max ?? "+"} yrs, stretches past ${cap})`, w.expAcceptable);
+    } else if (min - mine === 1) {
       add(`Experience slightly above (${min}${max ? `–${max}` : "+"} yrs)`, w.expSlightlyAbove);
-    } else if (min - mine > 2) {
+    } else {
       add(`Requires ${min}${max ? `–${max}` : "+"} yrs — too senior`, w.expFarAbove);
-    } else if (max !== null && max < mine) {
-      add(`Targets ${min}–${max} yrs — below my level`, 5);
     }
   }
 

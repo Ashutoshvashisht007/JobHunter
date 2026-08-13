@@ -17,6 +17,7 @@ export interface Preferences {
     salaryOkLpa: number; // >= onsiteMinSalaryLpa
     salaryUnknown: number;
     expPerfect: number;
+    expAcceptable: number;
     expSlightlyAbove: number;
     expFarAbove: number;
     titlePreferred: number;
@@ -46,7 +47,8 @@ export const DEFAULT_PREFERENCES: Preferences = {
     salaryOkLpa: 20,
     salaryUnknown: 5,
     expPerfect: 20,
-    expSlightlyAbove: 10,
+    expAcceptable: 12,
+    expSlightlyAbove: 8,
     expFarAbove: -20,
     titlePreferred: 15,
     titleAcceptable: 10,
@@ -101,24 +103,33 @@ export const DEFAULT_PREFERENCES: Preferences = {
     "customer support",
     "account executive",
     "accountant",
+    "office assistant",
+    "virtual assistant",
+    "executive assistant",
+    "project manager",
+    "product manager",
   ],
+  // Mirrors the actual resume: React/Next-centric full stack with
+  // Node/Express + Prisma/Postgres/MongoDB. No Kafka/K8s-style infra.
   skills: [
-    "node",
-    "node.js",
-    "typescript",
     "react",
     "next.js",
     "nextjs",
+    "typescript",
+    "javascript",
+    "node",
+    "node.js",
+    "express",
+    "prisma",
     "postgres",
     "postgresql",
-    "kafka",
+    "mongodb",
+    "tailwind",
+    "zustand",
+    "shadcn",
     "llm",
     "ai",
     "openai",
-    "langchain",
-    "redis",
-    "docker",
-    "aws",
   ],
 };
 
