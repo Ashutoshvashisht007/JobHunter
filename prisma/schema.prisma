@@ -1,0 +1,123 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum WorkMode {
+  REMOTE
+  HYBRID
+  ONSITE
+  UNKNOWN
+}
+
+enum RemoteEligibility {
+  ELIGIBLE
+  NOT_ELIGIBLE
+  NEEDS_REVIEW
+  UNKNOWN
+}
+
+enum JobStatus {
+  NEW
+  VIEWED
+  SAVED
+  SKIPPED
+  APPLIED
+}
+
+enum ApplicationStatus {
+  APPLYING
+  APPLIED
+  ASSESSMENT
+  INTERVIEW
+  OFFER
+  REJECTED
+  WITHDRAWN
+  NO_RESPONSE
+}
+
+model Company {
+  id             String @id @default(cuid())
+  name           String
+  nameNormalized String @unique
+  jobs           Job[]
+}
+
+// Canonical, deduplicated job. One Job can have many JobPostings
+// (the same role seen on Remote OK, Remotive, a career page, ...).
+model Job {
+  id                String            @id @default(cuid())
+  canonicalKey      String            @unique
+  title             String
+  companyId         String
+  company           Company           @relation(fields: [companyId], references: [id])
+  location          String?
+  workMode          WorkMode          @default(UNKNOWN)
+  remoteEligibility RemoteEligibility @default(UNKNOWN)
+  salaryRaw         String?
+  salaryMinLpa      Float? // normalized to INR lakhs per annum
+  salaryMaxLpa      Float?
+  experienceMin     Int?
+  experienceMax     Int?
+  description       String?
+  url               String
+  tags              String[]          @default([])
+  postedAt          DateTime?
+  firstSeenAt       DateTime          @default(now())
+  lastSeenAt        DateTime          @default(now())
+  seenCount         Int               @default(1)
+  status            JobStatus         @default(NEW)
+  score             Int               @default(0)
+  scoreBreakdown    Json?
+  postings          JobPosting[]
+  application       Application?
+
+  @@index([status, score])
+  @@index([firstSeenAt])
+}
+
+model JobPosting {
+  id          String    @id @default(cuid())
+  jobId       String
+  job         Job       @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  source      String
+  sourceJobId String
+  url         String
+  salaryRaw   String?
+  postedAt    DateTime?
+  firstSeenAt DateTime  @default(now())
+  lastSeenAt  DateTime  @default(now())
+
+  @@unique([source, sourceJobId])
+}
+
+model Application {
+  id         String            @id @default(cuid())
+  jobId      String            @unique
+  job        Job               @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  status     ApplicationStatus @default(APPLIED)
+  appliedAt  DateTime          @default(now())
+  resumeUsed String?
+  notes      String?
+  updatedAt  DateTime          @updatedAt
+}
+
+model Setting {
+  key   String @id
+  value Json
+}
+
+model FetchRun {
+  id         String    @id @default(cuid())
+  source     String
+  startedAt  DateTime  @default(now())
+  finishedAt DateTime?
+  found      Int       @default(0)
+  newJobs    Int       @default(0)
+  updated    Int       @default(0)
+  error      String?
+}
